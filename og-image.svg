@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title description">
+  <title id="title">Hashtechs — Software built for the way business moves</title>
+  <desc id="description">An Accra-based software engineering studio.</desc>
+  <rect width="1200" height="630" fill="#111926"/>
+  <path d="M0 460h1200M760 0v630M820 0v630M880 0v630M940 0v630M1000 0v630M1060 0v630M1120 0v630M1180 0v630" stroke="#fff" stroke-opacity=".08"/>
+  <circle cx="1000" cy="320" r="220" fill="none" stroke="#1A3A6B" stroke-width="2"/>
+  <circle cx="1000" cy="320" r="155" fill="none" stroke="#D4A017" stroke-opacity=".65"/>
+  <path d="M845 320h90l65-95 76 95 59-62" fill="none" stroke="#D4A017" stroke-width="3"/>
+  <circle cx="1000" cy="320" r="9" fill="#D4A017"/>
+  <g transform="translate(88 98)" fill="none" stroke-linecap="round" stroke-width="7">
+    <path d="M15 0v48M48 0v48" stroke="#D4A017"/>
+    <path d="M0 12h63M0 36h63" stroke="#fff"/>
+  </g>
+  <text x="88" y="214" fill="#fff" font-family="Inter,Arial,sans-serif" font-size="21" font-weight="700">hashtechs.</text>
+  <text x="88" y="332" fill="#fff" font-family="Inter,Arial,sans-serif" font-size="62" font-weight="700" letter-spacing="-3">Software for the way</text>
+  <text x="88" y="404" fill="#D4A017" font-family="Inter,Arial,sans-serif" font-size="62" font-weight="700" letter-spacing="-3">business moves.</text>
+  <text x="90" y="510" fill="#bbc4d0" font-family="Roboto Mono,monospace" font-size="17" letter-spacing="2">SOFTWARE ENGINEERING / ACCRA, GHANA</text>
+</svg>
