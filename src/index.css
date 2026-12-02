@@ -1,0 +1,128 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/inter";
+@import "@fontsource/roboto-mono/400.css";
+@import "@fontsource/roboto-mono/500.css";
+
+/* Don't scan build output for class names (it contains HTML-escaped copies). */
+@source not "../dist";
+@source not "../dist-ssr";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-heading: var(--font-sans);
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-mono: "Roboto Mono", ui-monospace, monospace;
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --color-hero: var(--hero);
+  --color-hero-foreground: var(--hero-foreground);
+  --color-hero-muted: var(--hero-muted);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+}
+
+/* Hashtechs brand: deep tech blue #1A3A6B, Ghana gold #D4A017, charcoal #1A1A1A, slate #5A6270, light gray #F2F4F7. */
+:root {
+  --background: #ffffff;
+  --foreground: #1a1a1a;
+  --card: #ffffff;
+  --card-foreground: #1a1a1a;
+  --popover: #ffffff;
+  --popover-foreground: #1a1a1a;
+  --primary: #1a3a6b;
+  --primary-foreground: #ffffff;
+  --secondary: #f2f4f7;
+  --secondary-foreground: #1a1a1a;
+  --muted: #f2f4f7;
+  --muted-foreground: #5a6270;
+  --accent: #d4a017; /* gold: CTAs and highlights only */
+  --accent-foreground: #1a1a1a;
+  --destructive: #b42318;
+  --border: #dde2ea;
+  --input: #c3cad6;
+  --ring: #1a3a6b;
+  --radius: 0.5rem;
+  --hero: #0e1726;
+  --hero-foreground: #ffffff;
+  --hero-muted: #c4cddb;
+}
+
+@layer base {
+  * { @apply border-border outline-ring/50; }
+  html { @apply font-sans; scroll-behavior: smooth; scroll-padding-top: 5rem; }
+  body { @apply bg-background text-foreground antialiased; }
+  h1, h2, h3 { letter-spacing: -0.02em; text-wrap: balance; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+}
+
+.mono-label { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; }
+
+/* ---------- Scroll stories (hero + showcase) ----------
+   Plain stacked layout first (works with no JS, reduced motion, or no WebGL).
+   The tall sticky layout is opt-in through .motion on <html> and is undone per section by .scene-failed. */
+.story { position: relative; }
+.stage { position: relative; display: grid; align-items: center; overflow: hidden; }
+.scene { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.gl-host { position: absolute; inset: 0; }
+.scene canvas { display: block; touch-action: pan-y; }
+.fallback-art { position: absolute; right: 4%; top: 50%; translate: 0 -50%; width: min(42vw, 480px); height: auto; }
+.story.scene-ready .fallback-art { display: none; }
+.story-copy { position: relative; z-index: 1; }
+
+.beats { list-style: none; padding: 0; margin: 1.5rem 0 0; display: grid; gap: 0.75rem; max-width: 28rem; }
+.beat { border-radius: 0.75rem; padding: 0.8rem 1rem; }
+.scroll-hint { display: none; }
+
+.motion .story:not(.scene-failed) { height: 320svh; }
+.motion .story.showcase:not(.scene-failed) { height: 280svh; }
+.motion .story:not(.scene-failed) .stage { position: sticky; top: 0; height: 100svh; min-height: 0; }
+.motion .story:not(.scene-failed) .beats { position: relative; display: block; height: 5.5rem; }
+.motion .story:not(.scene-failed) .beat { position: absolute; inset: 0 auto auto 0; opacity: 0; width: 100%; }
+.motion .story:not(.scene-failed) .beat:first-child { opacity: 1; } /* visible until the scroll script takes over */
+.motion .story:not(.scene-failed) .scroll-hint { display: block; }
+
+@media (max-width: 767px) {
+  /* Phones, plain layout (no 3D): the static art sits in the flow above the text. */
+  .scene { position: relative; inset: auto; }
+  .fallback-art { position: static; translate: none; display: block; margin: 5.5rem auto 1.5rem; width: min(60vw, 240px); }
+  /* Phones, 3D active: the 3D gets its own region at the top and the text sits below it, so they never overlap. */
+  .motion .story:not(.scene-failed) .stage { align-items: end; }
+  .motion .story:not(.scene-failed) .scene { position: absolute; inset: 0 0 auto 0; height: 32svh; }
+  .motion .story:not(.scene-failed) .fallback-art { position: absolute; margin: 0; left: 50%; top: 50%; translate: -50% -50%; width: min(52vw, 200px); }
+}
+
+/* ---------- Static legal text ---------- */
+.legal h2 { font-size: 1.2rem; font-weight: 700; margin: 2rem 0 0.5rem; }
+.legal p, .legal li { color: var(--muted-foreground); line-height: 1.7; }
+.legal p { margin: 0.5rem 0; }
+.legal ul { list-style: disc; padding-left: 1.25rem; margin: 0.5rem 0; }
+.legal table { width: 100%; min-width: 30rem; border-collapse: collapse; margin: 1rem 0; font-size: 0.95rem; }
+.legal th, .legal td { text-align: left; border: 1px solid var(--border); padding: 0.6rem 0.75rem; }
+.legal th { background: var(--muted); }
+.legal a { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
