@@ -85,7 +85,6 @@ export function Footer() {
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-2 px-5 py-5 text-xs">
           <span>{FOOTER.copyright}</span>
-          <span>{FOOTER.previewNote}</span>
         </div>
       </div>
     </footer>

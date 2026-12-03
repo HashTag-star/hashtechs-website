@@ -17,16 +17,16 @@ node scripts/check.mjs         # with serve-local running; writes screenshots/ a
 
 ## Pre-rendering and old links
 - The build renders each page with React on the server (`src/entry-server.tsx`). `scripts/prerender.mjs` then writes `dist/index.html`, `dist/privacy/index.html`, `dist/terms/index.html` and `dist/cookies/index.html`, each with its own title and description from the live site. The browser hydrates that HTML. This is the same method the live site uses.
-- **No JavaScript, or a slow or failed script:** all text is in the HTML and visible. Entrance animations only slide (no fade from invisible), so nothing waits for the script to appear. The `<noscript>` style is kept for the line drawing in the system diagram. No copy was changed for this.
+- **No JavaScript, or a slow or failed script:** all text is in the HTML and visible. Entrance animations only slide (no fade from invisible), so nothing waits for the script to appear. A `<noscript>` style draws the system diagram's lines in full.
 - **Old links:** `vercel.json` keeps the live site's five redirects: `/work.html` → `/#services`, `/approach.html` → `/#approach`, `/privacy.html` → `/privacy/`, `/terms.html` → `/terms/`, `/cookies.html` → `/cookies/`. `/index.html` is served directly.
-- The preview banner, the "needs JavaScript" note and `noindex` are unchanged, as asked; the owner has not decided on indexing.
+- **Owner decisions (3 Dec 2026, via Chief of Staff):** the "needs JavaScript" note, the "Local preview" footer line and "Local preview." in the home description are removed. The preview banner shows on the home page only, as on the live site. `noindex` stays; the owner has not decided on indexing.
 
 ## What changed and what did not
-- **Text:** unchanged. All copy is in `src/data/content.ts`, copied word for word from the live source. The check script loads that file and confirms every string exists in the live source. `src/data/legal.ts` (Privacy, Terms, Cookie Notice) is byte-identical to the live file. No claims, prices, client names, numbers or testimonials were added.
-- **New interface labels only:** "Illustration" on the three interface sketches, the file names in the code windows (`how-we-work.ts`, `beats.ts`, `whatsapp-message.txt`), and "At the centre / Useful software" in the system diagram, taken from the existing sentence.
-- **Code windows:** they show existing copy as code. `how-we-work.ts` uses the exact phrases from the About text, and `beats.ts` uses the hero's three lines. The contact form now shows a live preview of the exact WhatsApp text the live site already builds.
+- **Text:** unchanged, apart from the owner-approved removals above. All copy is in `src/data/content.ts`, copied word for word from the live source. The check script loads that file and confirms every string exists in the live source. `src/data/legal.ts` (Privacy, Terms, Cookie Notice) is byte-identical to the live file. No claims, prices, client names, numbers or testimonials were added.
+- **No new wording (owner decision):** every visible text and screen-reader label on each page also appears on the live page; the check script compares them. The interface sketches, the About code window and the system diagram are wordless drawings, marked hidden from screen readers. The contact message preview and the "Legal" label on legal pages are removed. The photo credit reads "Temporary photo by … on Unsplash", as on the live site.
+- **Removed compared with the live site:** "Scroll ↓", five of the six temporary photos and their credits, and (owner decision) the "Local preview" footer line.
 - **Behaviour:** the same as the live site. The contact form opens `wa.me/233509642787` with the same pre-written text, and the visitor still presses Send. The site sends and stores nothing, sets no cookies and uses no storage, so the Cookie Notice stays true. The only outside requests are Unsplash.
-- **Photos:** cut from six temporary Unsplash photos to **one** (the Work section). Its text says "The photo beside this text is a temporary stand-in", so keeping it keeps that sentence true. The other photos were replaced by interface sketches and code windows, in line with the brand kit's "real product screenshots… no stock clichés". No real Hashtechs product screenshots exist yet to use.
+- **Photos:** cut from six temporary Unsplash photos to **one** (the Work section). Its text says "The photo beside this text is a temporary stand-in", so keeping it keeps that sentence true. The other photos were replaced by wordless interface sketches and a code-window sketch, in line with the brand kit's "real product screenshots… no stock clichés". No real Hashtechs product screenshots exist yet to use.
 - **Logo:** the brand kit SVG is used unchanged (`public/hashtechs-logo.svg`, byte-identical), at its own 260:64 ratio. Its wordmark is charcoal, so in the dark footer it sits unchanged on a white tile instead of being recoloured.
 - **Palette:** brand only: #1A3A6B, #D4A017 (CTAs and small highlights), #1A1A1A, #5A6270, #F2F4F7 and white, plus opacity tints of these. The exceptions are a red for form errors and two code-highlight tints of the blue and gold. Supabase's green is not used.
 - **Type:** Inter and Roboto Mono, self-hosted (@fontsource, OFL-1.1). No font service is called.
@@ -48,30 +48,32 @@ Screenshots of both references, captured 3 Dec 2026, are in `Shared/demos/refere
 | Frosted sticky header with a hairline that appears on scroll | Vercel | Header |
 | Alternating dark and light sections | Vercel | Hero light, system map dark, values dark, footer dark |
 | Restrained motion: short 10–12 px rise (text never starts invisible), a hairline diagram that draws in, Lenis smooth scroll | Vercel | Whole site |
-| Code windows with file tabs, line numbers and a copy button | Supabase | About section; contact message preview |
+| Code-window frame (wordless sketch) | Supabase | About section |
 | Icon-led feature grid (icon tile, mono kicker, title, text) | Supabase | "What we build" |
 | Product-UI sketches instead of photos | Supabase, Vercel | "Design for real conditions" |
 | Soft brand-colour glow behind the hero | Supabase (in brand blue, not green) | Hero |
 
 ## Fixes after the change review of `1f6c259` (3 Dec 2026)
 - **Blank page when the script is slow, blocked or fails (High):** `home.tsx` and `reveal.tsx` no longer start elements at opacity 0; they keep only the short slide. The pre-rendered home page now has 0 elements at opacity 0 (it had 36).
-- **Typed contact text wiped when the script loads (High):** the contact fields are now uncontrolled, as on the live site, and read at submit. The message preview syncs from the fields once the script loads. Wording, errors and the wa.me link are unchanged.
+- **Typed contact text wiped when the script loads (High):** the contact fields are now uncontrolled, as on the live site, and read at submit. Wording, errors and the wa.me link are unchanged.
 - **Phone menu links overshot by 121 px (High):** the open phone menu is now an overlay under the header (`absolute inset-x-0 top-full`), so closing it no longer moves the page while it scrolls.
 - **Desktop links landed at 152 px (Low):** Lenis now uses `anchors: true`, so the 80 px header offset from `scroll-padding-top` is applied once.
-- **Not changed, waiting for the owner:** the new interface wording listed in the review, the "needs JavaScript" note, the "Local preview" footer and home description, the banner on the legal pages, and the `git` block in `vercel.json`.
+- **Owner decisions, applied in the next commit:** all new wording removed (sketch labels, "At the centre / Useful software", "Legal", code-window labels and text, the contact preview and new screen-reader labels); the "needs JavaScript" note, the "Local preview" footer line and home description wording removed; the preview banner on the home page only. The `git` block in `vercel.json` stays until DevOps removes it at deploy.
+- **Cookie Notice date:** it says "Draft updated: 2 December 2026", the same day as the technical check it cites, not later. Legal text was not changed; this is for Legal & Compliance.
 
 ## Checks (`node scripts/check.mjs`, results in `screenshots/check-results.json`)
-67 of 67 pass:
+72 of 72 pass:
 - **Routes:** `/`, `/privacy/`, `/terms/`, `/cookies/` and `/index.html` return 200 with their heading in the served HTML.
 - **Redirects:** all five return 307 to the right target, and the target returns 200. An unknown path returns 404.
-- **No JavaScript:** every page shows its text with nothing hidden. Home has 4,925 characters in `main`; the live home had 4,519 in `main` in the same test.
+- **No JavaScript:** every page shows its text with nothing hidden. Home has 4,340 characters in `main`; the live home had 4,519 (the difference is the removed photo credits and "Scroll ↓").
+- **Rendered text:** on all four pages, every visible text and screen-reader label is also on the live page. No "needs JavaScript" or "Local preview" text in the built pages; banner on home only.
 - **Copy:** 113 copy strings and the legal text match the live source. The logo file is identical, and only brand colours are used.
-- **Every page at 390 and 1440 px:** no sideways scroll; banner, h1 and title present; logo not stretched; phone menu works.
+- **Every page at 390 and 1440 px:** no sideways scroll; h1 and title present; logo not stretched; phone menu works.
 - No cookies or storage. Only GET requests, only to localhost and images.unsplash.com.
 - No console errors, which also means no hydration mismatches.
-- **Script blocked (JavaScript on):** at 390 and 1440 px the home hero and all 4,925 characters in `main` are visible, none hidden.
+- **Script blocked (JavaScript on):** at 390 and 1440 px the home hero and all 4,340 characters in `main` are visible, none hidden.
 - **Menu landing, motion on:** each of the four section links ("What we build", "How we work", "About", "Work") lands with the section top at 80 px, at 390 px (phone menu, which also closes) and at 1440 px.
-- **Early typing:** with the script held back 5 s, text typed into all four contact fields before it loads is still there afterwards, shows in the preview, and submits to the right wa.me link.
+- **Early typing:** with the script held back 5 s, text typed into all four contact fields before it loads is still there afterwards and submits to the right wa.me link.
 - The legal text and logo comparisons ignore Windows line endings (CRLF), which made them fail on the reviewer's checkout.
 - The contact form validates and opens the same wa.me link as the live site (stubbed, nothing sent). Reduced motion is honoured.
 - The redirect and 404 results come from `scripts/serve-local.mjs`, a local stand-in that reads `vercel.json`. They were not tested on Vercel itself.

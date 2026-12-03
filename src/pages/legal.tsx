@@ -7,8 +7,7 @@ export default function Legal({ slug }: { slug: LegalPage["slug"] }) {
     <div className="border-b border-hairline">
       <article className="mx-auto max-w-6xl border-x border-hairline px-5 py-16 md:py-24">
         <div className="mx-auto max-w-2xl">
-          <p className="mono-label text-brand">Legal</p>
-          <h1 className="mt-3 text-4xl font-semibold sm:text-5xl">{page.title}</h1>
+          <h1 className="text-4xl font-semibold sm:text-5xl">{page.title}</h1>
           <p className="mono-label mt-3 text-slate">{page.updated}</p>
           <div role="note" className="mt-8 flex gap-3 rounded-lg border border-gold/50 bg-gold/10 p-4 text-sm">
             <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-charcoal" />

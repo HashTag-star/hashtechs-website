@@ -10,7 +10,7 @@ export type Page = "home" | "privacy" | "terms" | "cookies"
 export const PAGES: Page[] = ["home", "privacy", "terms", "cookies"]
 // Titles and descriptions carried over from the live site (src/App.tsx PAGE_META).
 export const PAGE_META: Record<Page, { title: string; description: string; path: string }> = {
-  home: { title: "Hashtechs: software for the way business moves", description: "Hashtechs is a software engineering studio in Accra, Ghana. Local preview.", path: "/" },
+  home: { title: "Hashtechs: software for the way business moves", description: "Hashtechs is a software engineering studio in Accra, Ghana.", path: "/" },
   privacy: { title: "Privacy Policy · Hashtechs", description: "How Hashtechs handles personal data (draft).", path: "/privacy/" },
   terms: { title: "Terms of Service · Hashtechs", description: "Terms for using the Hashtechs website (draft).", path: "/terms/" },
   cookies: { title: "Cookie Notice · Hashtechs", description: "Cookies on the Hashtechs website (draft).", path: "/cookies/" },
@@ -32,7 +32,7 @@ export function App({ page }: { page: Page }) {
   return (
     <MotionConfig reducedMotion="user">
       <SmoothScroll />
-      <PreviewBanner />
+      {page === "home" && <PreviewBanner />}
       <Header />
       <main id="main" tabIndex={-1} className="outline-none">
         {page === "home" ? <Home /> : <Legal slug={page} />}

@@ -123,7 +123,6 @@ export const FOOTER = {
     { title: "Get in touch", links: [["Start a conversation", "/#contact"], [EMAIL, `mailto:${EMAIL}`]] },
   ] as { title: string; links: [string, string][] }[],
   copyright: "© 2026 Hashtechs. Accra, Ghana.",
-  previewNote: "Local preview: placeholder content and temporary photos are marked.",
 }
 
 /** Builds the pre-written WhatsApp text (same format as the live site). */

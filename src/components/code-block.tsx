@@ -54,3 +54,24 @@ export function CodeBlock({ files, className, label, live = false }: { files: Co
     </figure>
   )
 }
+
+/** Wordless code-window sketch (Supabase-style frame, blank lines of "code"). Decorative: adds no text to the page. */
+export function CodeSketch({ className }: { className?: string }) {
+  const lines: [number, number, string][] = [[0, 55, "bg-white/25"], [0, 38, "bg-[#8fb0e6]/70"], [1, 72, "bg-[#e9c766]/70"], [1, 64, "bg-[#e9c766]/70"], [1, 58, "bg-[#e9c766]/70"], [0, 8, "bg-white/40"], [0, 0, ""], [0, 46, "bg-[#8fb0e6]/70"], [1, 80, "bg-white/35"], [1, 66, "bg-white/35"], [0, 8, "bg-white/40"]]
+  return (
+    <figure aria-hidden className={cn("overflow-hidden rounded-xl border border-white/10 bg-charcoal shadow-[0_24px_60px_-30px_rgba(26,58,107,0.55)]", className)}>
+      <div className="flex items-center gap-1.5 border-b border-white/10 bg-white/[0.03] px-4 py-3">
+        {[0, 1, 2].map((k) => <span key={k} className="size-2.5 rounded-full bg-white/20" />)}
+        <span className="ml-3 h-1.5 w-20 rounded-full bg-white/25 shadow-[0_6px_0_-4px_#d4a017]" />
+      </div>
+      <div className="space-y-3 py-5">
+        {lines.map(([indent, w, tone], n) => (
+          <div key={n} className="flex items-center">
+            <span className="w-10 shrink-0 pr-4"><span className="ml-auto block h-1.5 w-2.5 rounded-full bg-white/15" /></span>
+            <span className={cn("block h-1.5 rounded-full", tone)} style={{ width: `${w * 0.8}%`, marginLeft: indent * 20 }} />
+          </div>
+        ))}
+      </div>
+    </figure>
+  )
+}

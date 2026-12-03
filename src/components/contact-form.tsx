@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
-import { CodeBlock } from "./code-block"
 
 type V = { name: string; email: string; reason: string; message: string }
 type Errors = Partial<Record<keyof V, string>>
@@ -13,12 +12,9 @@ type Errors = Partial<Record<keyof V, string>>
 /**
  * Same behaviour and wording as the live site: no backend. With JavaScript the form validates, then opens wa.me with
  * name, email, reason and message as the pre-written text; the visitor still presses Send in WhatsApp.
- * New here: a live preview of exactly that pre-written text, in a code window.
  */
 export function ContactForm() {
   // Fields are uncontrolled (as on the live site) and read at submit, so text typed before the script loads is kept.
-  // `v` only feeds the live message preview.
-  const [v, setV] = useState<V>({ name: "", email: "", reason: "", message: "" })
   const [errors, setErrors] = useState<Errors>({})
   const [doneUrl, setDoneUrl] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)
@@ -30,8 +26,6 @@ export function ContactForm() {
     const val = (id: string) => String((f?.elements.namedItem(id) as HTMLInputElement | null)?.value ?? "")
     return { name: val("contact-name"), email: val("contact-email"), reason: val("contact-reason"), message: val("contact-message") }
   }
-  // Pick up anything already in the fields when the script takes over.
-  useEffect(() => { setV(read(form.current)) }, [])
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -50,9 +44,6 @@ export function ContactForm() {
     if (w) w.opener = null
   }
 
-  const preview = whatsappText({
-    name: v.name.trim() || "…", email: v.email.trim() || "…", reason: v.reason || "…", message: v.message.trim() || "…",
-  })
 
   if (doneUrl)
     return (
@@ -73,7 +64,7 @@ export function ContactForm() {
 
   return (
     <div className="grid gap-4">
-      <form ref={form} action={WA} method="get" target="_blank" onSubmit={onSubmit} onInput={(e) => setV(read(e.currentTarget))} onChange={(e) => setV(read(e.currentTarget))} noValidate className="grid gap-5 rounded-xl border border-hairline bg-white p-6">
+      <form ref={form} action={WA} method="get" target="_blank" onSubmit={onSubmit} noValidate className="grid gap-5 rounded-xl border border-hairline bg-white p-6">
         <Field id="contact-name" label="Your name" error={errors.name}>
           <Input id="contact-name" autoComplete="name" required aria-invalid={!!errors.name} aria-describedby={errors.name ? "contact-name-error" : undefined} className="h-10" />
         </Field>
@@ -96,7 +87,6 @@ export function ContactForm() {
           <a className="font-medium text-brand underline underline-offset-4" href={`mailto:${EMAIL}`}>{EMAIL}</a>.
         </p>
       </form>
-      <CodeBlock label="Message preview" live files={[{ name: "whatsapp-message.txt", code: preview, lang: "text" }]} />
     </div>
   )
 }

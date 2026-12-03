@@ -4,7 +4,8 @@
 // 1) Copy integrity: every text string in src/data/content.ts exists word for word in the live-site source; legal text byte-identical.
 // 2) Logo: public/hashtechs-logo.svg identical to the brand file; rendered without stretching.
 // 3) Colours: only brand hex values (plus listed functional tints).
-// 4) Browser at 390 px and 1440 px: no sideways scroll, preview banner shown, no console errors, GET only,
+// 1b) Rendered text: every visible text and screen-reader label on each page also appears on the live page (owner decision).
+// 4) Browser at 390 px and 1440 px: no sideways scroll, preview banner on home only, no console errors, GET only,
 //    only localhost + images.unsplash.com, no cookies or storage (the cookie notice promises this); contact form; reduced motion.
 import fs from "node:fs"
 import path from "node:path"
@@ -127,7 +128,7 @@ ok("vercel.json: automatic Git deployments off for this branch", vercel.git?.dep
   // Compare with the live site (public, read-only GET) with JavaScript off.
   await nojs.goto("https://hashtechs-website.vercel.app/", { waitUntil: "load", timeout: 60000 }).catch(() => {})
   const live = await nojs.evaluate(() => (document.querySelector("main")?.innerText ?? "").replace(/\s+/g, " ").trim().length).catch(() => 0)
-  ok("no JavaScript home: at least as much text as the live site", counts["/"] >= live * 0.95, `redesign ${counts["/"]} chars, live ${live} chars`)
+  ok("no JavaScript home: about as much text as the live site (within 5%)", counts["/"] >= live * 0.95, `redesign ${counts["/"]} chars, live ${live} chars`)
   await nojs.close()
 }
 
@@ -141,7 +142,7 @@ for (const [mode, vp] of Object.entries(vps)) {
       const r = logo?.getBoundingClientRect()
       return {
         overflow: document.documentElement.scrollWidth - window.innerWidth,
-        banner: !!document.querySelector('[role="note"]')?.textContent?.includes("Preview."),
+        banner: [...document.querySelectorAll('[role="note"]')].some((n) => n.textContent.includes("Preview.")),
         h1: document.querySelector("h1")?.textContent ?? "",
         title: document.title,
         logoRatio: r ? r.width / r.height : 0,
@@ -150,7 +151,7 @@ for (const [mode, vp] of Object.entries(vps)) {
       }
     })
     ok(`${mode} ${name}: no sideways scroll`, info.overflow <= 0, `overflow ${info.overflow}px`)
-    ok(`${mode} ${name}: preview banner, h1 and title`, info.banner && !!info.h1 && !!info.title, `${info.h1.slice(0, 40)} | ${info.title}`)
+    ok(`${mode} ${name}: h1 and title; preview banner ${name === "home" ? "shown" : "not shown"} (as on the live site)`, info.banner === (name === "home") && !!info.h1 && !!info.title, `banner ${info.banner} | ${info.h1.slice(0, 40)} | ${info.title}`)
     ok(`${mode} ${name}: logo loaded and not stretched (260:64)`, info.logoLoaded && Math.abs(info.logoRatio - 260 / 64) < 0.06, info.logoRatio.toFixed(3))
     await page.screenshot({ path: path.join(shots, `${mode}-${name}-top.png`) })
     if (name === "home") {
@@ -172,6 +173,32 @@ for (const [mode, vp] of Object.entries(vps)) {
   const cookies = await page.cookies()
   ok(`${mode}: no cookies, no local or session storage`, !store.cookies && store.local === 0 && store.session === 0 && cookies.length === 0, JSON.stringify(store))
   await page.close()
+}
+
+// ---------- rendered text matches the live site word for word (owner decision, 3 Dec 2026) ----------
+{
+  const LIVE = "https://hashtechs-website.vercel.app"
+  const grab = () => {
+    const out = []
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+    while (w.nextNode()) { const p = w.currentNode.parentElement; if (!p || p.closest("script,style,noscript")) continue; const s = w.currentNode.textContent.replace(/\s+/g, " ").trim(); if (s) out.push(s) }
+    for (const el of document.querySelectorAll("[aria-label],[alt],[title],[placeholder]")) for (const a of ["aria-label", "alt", "title", "placeholder"]) { const v = el.getAttribute(a)?.replace(/\s+/g, " ").trim(); if (v) out.push(v) }
+    return { out, desc: document.querySelector('meta[name="description"]')?.content ?? "" }
+  }
+  const page = await browser.newPage(); await page.setViewport(vps.desktop)
+  for (const [, p] of pages) {
+    await page.goto(LIVE + p, { waitUntil: "networkidle0", timeout: 90000 }).catch(() => {})
+    const L = await page.evaluate(grab).catch(() => ({ out: [] }))
+    await page.goto(base + p, { waitUntil: "networkidle0", timeout: 60000 })
+    const N = await page.evaluate(grab)
+    const liveAll = L.out.join(" ¦ ")
+    const extra = [...new Set(N.out.filter((s) => !liveAll.includes(s)))]
+    ok(`text ${p}: every visible text and screen-reader label is on the live page`, L.out.length > 20 && extra.length === 0, `${N.out.length} strings checked against ${L.out.length} live${extra.length ? "; not on live: " + extra.slice(0, 6).join(" | ") : ""}`)
+    if (p === "/") ok("home description has no \"Local preview\"", N.desc === "Hashtechs is a software engineering studio in Accra, Ghana.", N.desc)
+  }
+  await page.close()
+  const built = ROUTES.map(([p]) => fs.readFileSync(path.join(root, "dist", p, "index.html"), "utf8")).join(" ")
+  ok("built pages: no \"needs JavaScript\" note and no \"Local preview\" text", !/needs JavaScript|Local preview/i.test(built))
 }
 
 // ---------- JavaScript on, but the script is blocked or fails (review finding 1) ----------
@@ -219,9 +246,9 @@ for (const mode of ["phone", "desktop"]) {
   await loading
   for (let i = 0; i < 40 && !(await hydrated()); i++) await sleep(250)
   await sleep(800)
-  const s = await page.evaluate(() => ({ name: document.getElementById("contact-name").value, email: document.getElementById("contact-email").value, reason: document.getElementById("contact-reason").value, message: document.getElementById("contact-message").value, preview: document.querySelector("#contact pre")?.innerText ?? "" }))
+  const s = await page.evaluate(() => ({ name: document.getElementById("contact-name").value, email: document.getElementById("contact-email").value, reason: document.getElementById("contact-reason").value, message: document.getElementById("contact-message").value }))
   const kept = s.name === "Early Visitor" && s.email === "early@example.com" && s.reason === "A partnership" && s.message === "Typed before the script finished loading."
-  ok("contact: text typed before the script loads is kept after it loads", !before && (await hydrated()) && kept && s.preview.includes("Name: Early Visitor"), JSON.stringify({ typedBeforeScript: !before, ...s, preview: undefined }))
+  ok("contact: text typed before the script loads is kept after it loads", !before && (await hydrated()) && kept, JSON.stringify({ typedBeforeScript: !before, ...s }))
   await page.evaluate(() => { window.__opened = []; window.open = (u) => { window.__opened.push(u); return null } })
   await page.evaluate(() => document.querySelector('#contact form button[type="submit"]').click()); await sleep(600)
   const done = await page.evaluate(() => ({ opened: window.__opened, errs: document.querySelectorAll('#contact [id$="-error"]').length }))
@@ -242,8 +269,6 @@ for (const mode of ["phone", "desktop"]) {
   await page.type("#contact-name", "Test Person"); await page.type("#contact-email", "test@example.com")
   await page.select("#contact-reason", "A new project"); await page.type("#contact-message", "A short test message for the check.")
   await sleep(400)
-  const pv = await page.evaluate(() => document.querySelector('#contact pre')?.innerText ?? "")
-  ok("contact: live preview shows the pre-written WhatsApp text", pv.includes("Name: Test Person") && pv.includes("Reason: A new project"), pv.replace(/\s+/g, " ").slice(0, 90))
   await page.screenshot({ path: path.join(shots, "phone-contact-filled.png") })
   await page.evaluate(() => document.querySelector('#contact form button[type="submit"]').click()); await sleep(600)
   const done = await page.evaluate(() => ({ opened: window.__opened, status: document.querySelector('#contact [role="status"]')?.textContent ?? "" }))

@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Corners, Eyebrow, Reveal } from "@/components/reveal"
-import { CodeBlock } from "@/components/code-block"
+import { CodeSketch } from "@/components/code-block"
 import { SystemMap } from "@/components/system-map"
 import { NetworkSketch, PaymentSketch, WorkSketch } from "@/components/illustrations"
 import { ContactForm } from "@/components/contact-form"
@@ -54,19 +54,6 @@ function Hero() {
   )
 }
 
-const introCode = `// Local context, thoughtful engineering
-export const howWeWork = [
-  "asking better questions before writing code",
-  "designing for the conditions your customers have",
-  "staying accountable after launch",
-]`
-
-const beatsCode = `export const beats = {
-  "Understand the work first.": "We ask better questions before we write any code.",
-  "Build for real conditions.": "Connectivity, devices and local payment flows shape the design.",
-  "Stay accountable after launch.": "Testing, handover and support are part of the job.",
-}`
-
 function Intro() {
   return (
     <section id="about" className="border-b border-hairline">
@@ -79,7 +66,7 @@ function Intro() {
           <a href="#approach" className="mt-6 inline-flex items-center gap-1 text-sm font-medium text-brand underline-offset-4 hover:underline">{INTRO.link} <ArrowUpRight className="size-4" /></a>
         </Reveal>
         <Reveal delay={0.1}>
-          <CodeBlock label="About Hashtechs" files={[{ name: "how-we-work.ts", code: introCode }, { name: "beats.ts", code: beatsCode }]} />
+          <CodeSketch />
         </Reveal>
       </div>
     </section>
@@ -231,8 +218,8 @@ function Work() {
               <img src={p.regular} srcSet={`${p.small} 400w, ${p.regular} 1080w`} sizes="(min-width: 768px) 50vw, 100vw" alt={p.alt} width={p.width} height={p.height}
                 loading="lazy" decoding="async" style={{ backgroundColor: p.color }} className="aspect-[4/3] w-full object-cover" />
               <figcaption className="flex flex-wrap items-center gap-x-2 border-t border-hairline bg-grey/60 px-4 py-2 text-xs text-slate">
-                <span className="font-medium text-charcoal">Temporary photo</span> ·
-                <span>Photo by <a className="underline underline-offset-2" href={p.photographerUrl} target="_blank" rel="noopener noreferrer">{p.photographer}</a> on <a className="underline underline-offset-2" href={p.photoUrl} target="_blank" rel="noopener noreferrer">Unsplash</a></span>
+                <span className="font-medium text-charcoal">Temporary photo</span>
+                <span>by <a className="underline underline-offset-2" href={p.photographerUrl} target="_blank" rel="noopener noreferrer">{p.photographer}</a> on <a className="underline underline-offset-2" href={p.photoUrl} target="_blank" rel="noopener noreferrer">Unsplash</a></span>
               </figcaption>
             </figure>
           </Reveal>

@@ -7,11 +7,11 @@ const nodes = [
   { x: 70, y: 330, label: "Reliable systems" },
 ]
 
-/** Hairline system map: useful software at the centre, three things around it. `active` highlights one node. */
+/** Hairline system map: a centre block with three things around it. Decorative: the list beside it carries the text. No new wording. */
 export function SystemMap({ active }: { active: number }) {
   const reduce = useReducedMotion()
   return (
-    <svg viewBox="0 0 480 420" className="h-auto w-full" role="img" aria-label="Diagram: useful software at the centre, connected to customers, everyday work and reliable systems.">
+    <svg viewBox="0 0 480 420" className="h-auto w-full" aria-hidden="true" focusable="false">
       <defs>
         <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="rgba(255,255,255,0.08)" /></pattern>
       </defs>
@@ -23,8 +23,7 @@ export function SystemMap({ active }: { active: number }) {
       ))}
       {/* Centre */}
       <rect x="170" y="186" width="140" height="68" rx="10" fill="#1a3a6b" stroke="rgba(255,255,255,0.25)" />
-      <text x="240" y="216" textAnchor="middle" className="fill-white font-mono text-[10px] uppercase tracking-[0.12em]">At the centre</text>
-      <text x="240" y="236" textAnchor="middle" className="fill-white text-[15px] font-semibold">Useful software</text>
+      {[0, 1, 2].map((r) => <rect key={r} x={196} y={201 + r * 14} width={[88, 64, 76][r]} height="6" rx="3" fill={r === 0 ? "#d4a017" : "rgba(255,255,255,0.45)"} />)}
       {nodes.map((n, i) => (
         <g key={n.label}>
           <motion.rect x={n.x - 68} y={n.y - 22} width="136" height="44" rx="22"
