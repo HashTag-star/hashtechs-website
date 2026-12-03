@@ -4,11 +4,6 @@
   "installCommand": "npm ci --ignore-scripts",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "git": {
-    "deploymentEnabled": {
-      "v4/redesign-prerender": false
-    }
-  },
   "redirects": [
     { "source": "/work.html", "destination": "/#services", "permanent": false },
     { "source": "/approach.html", "destination": "/#approach", "permanent": false },
