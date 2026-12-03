@@ -1,0 +1,95 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "lenis/dist/lenis.css";
+
+/* Brand kit palette only (hashtechs-brand-kit.md): blue #1A3A6B, gold #D4A017 (CTAs + highlights only),
+   charcoal #1A1A1A, slate #5A6270, light grey #F2F4F7, white. Tints below are opacity mixes of those six. */
+:root {
+  --radius: 0.75rem;
+  --background: #ffffff;
+  --foreground: #1a1a1a;
+  --card: #ffffff;
+  --card-foreground: #1a1a1a;
+  --popover: #ffffff;
+  --popover-foreground: #1a1a1a;
+  --primary: #1a3a6b;
+  --primary-foreground: #ffffff;
+  --secondary: #f2f4f7;
+  --secondary-foreground: #1a1a1a;
+  --muted: #f2f4f7;
+  --muted-foreground: #5a6270;
+  --accent: #d4a017;
+  --accent-foreground: #1a1a1a;
+  --destructive: #b42318;
+  --border: color-mix(in oklab, #5a6270 22%, white);
+  --input: color-mix(in oklab, #5a6270 32%, white);
+  --ring: #1a3a6b;
+  --hairline: color-mix(in oklab, #5a6270 20%, white);
+}
+
+@theme inline {
+  --font-sans: "Inter Variable", Inter, system-ui, sans-serif;
+  --font-mono: "Roboto Mono", ui-monospace, monospace;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-hairline: var(--hairline);
+  --color-charcoal: #1a1a1a;
+  --color-slate: #5a6270;
+  --color-grey: #f2f4f7;
+  --color-brand: #1a3a6b;
+  --color-gold: #d4a017;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * { @apply border-border outline-ring/50; }
+  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
+  body { @apply bg-background text-foreground font-sans antialiased; font-feature-settings: "cv11", "ss01"; }
+  h1, h2, h3 { letter-spacing: -0.035em; text-wrap: balance; }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; border-radius: 4px; }
+  .dark :focus-visible { outline-color: #d4a017; }
+  ::selection { background: #1a3a6b; color: #fff; }
+}
+
+@layer components {
+  .mono-label { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; }
+  /* Vercel-style precise grid: hairline column guides. */
+  .grid-guides {
+    background-image:
+      linear-gradient(to right, var(--hairline) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--hairline) 1px, transparent 1px);
+    background-size: 64px 64px;
+  }
+  .dark .grid-guides, .grid-guides-dark {
+    background-image:
+      linear-gradient(to right, rgb(255 255 255 / 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.06) 1px, transparent 1px);
+    background-size: 64px 64px;
+  }
+  .fade-mask { mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, black 30%, transparent 75%); }
+  .prose-legal h2 { @apply mt-10 text-xl font-semibold tracking-tight; }
+  .prose-legal p { @apply mt-4 leading-7 text-muted-foreground; }
+  .prose-legal ul { @apply mt-4 list-disc space-y-2 pl-5 leading-7 text-muted-foreground; }
+  .prose-legal table { @apply mt-4 w-full border-collapse text-sm; }
+  .prose-legal th, .prose-legal td { @apply border border-hairline px-3 py-2 text-left align-top; }
+  .prose-legal th { @apply bg-grey font-semibold; }
+}

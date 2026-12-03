@@ -1,0 +1,19 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "installCommand": "npm ci --ignore-scripts",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "git": {
+    "deploymentEnabled": {
+      "v4/redesign-prerender": false
+    }
+  },
+  "redirects": [
+    { "source": "/work.html", "destination": "/#services", "permanent": false },
+    { "source": "/approach.html", "destination": "/#approach", "permanent": false },
+    { "source": "/privacy.html", "destination": "/privacy/", "permanent": false },
+    { "source": "/terms.html", "destination": "/terms/", "permanent": false },
+    { "source": "/cookies.html", "destination": "/cookies/", "permanent": false }
+  ]
+}
