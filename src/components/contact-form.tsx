@@ -16,6 +16,8 @@ type Errors = Partial<Record<keyof V, string>>
  * New here: a live preview of exactly that pre-written text, in a code window.
  */
 export function ContactForm() {
+  // Fields are uncontrolled (as on the live site) and read at submit, so text typed before the script loads is kept.
+  // `v` only feeds the live message preview.
   const [v, setV] = useState<V>({ name: "", email: "", reason: "", message: "" })
   const [errors, setErrors] = useState<Errors>({})
   const [doneUrl, setDoneUrl] = useState<string | null>(null)
@@ -24,11 +26,17 @@ export function ContactForm() {
   const form = useRef<HTMLFormElement>(null)
   useEffect(() => { if (doneUrl) status.current?.focus() }, [doneUrl])
   useEffect(() => { if (attempt > 0) form.current?.querySelector<HTMLElement>("[aria-invalid='true']")?.focus() }, [attempt])
-  const set = (k: keyof V) => (e: { target: { value: string } }) => setV((s) => ({ ...s, [k]: e.target.value }))
+  const read = (f: HTMLFormElement | null): V => {
+    const val = (id: string) => String((f?.elements.namedItem(id) as HTMLInputElement | null)?.value ?? "")
+    return { name: val("contact-name"), email: val("contact-email"), reason: val("contact-reason"), message: val("contact-message") }
+  }
+  // Pick up anything already in the fields when the script takes over.
+  useEffect(() => { setV(read(form.current)) }, [])
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    const t = { name: v.name.trim(), email: v.email.trim(), reason: v.reason.trim(), message: v.message.trim() }
+    const raw = read(e.currentTarget)
+    const t = { name: raw.name.trim(), email: raw.email.trim(), reason: raw.reason.trim(), message: raw.message.trim() }
     const next: Errors = {}
     if (!t.name) next.name = "Please tell us your name."
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t.email)) next.email = "Please enter a valid work email, like name@company.com."
@@ -65,22 +73,22 @@ export function ContactForm() {
 
   return (
     <div className="grid gap-4">
-      <form ref={form} action={WA} method="get" target="_blank" onSubmit={onSubmit} noValidate className="grid gap-5 rounded-xl border border-hairline bg-white p-6">
+      <form ref={form} action={WA} method="get" target="_blank" onSubmit={onSubmit} onInput={(e) => setV(read(e.currentTarget))} onChange={(e) => setV(read(e.currentTarget))} noValidate className="grid gap-5 rounded-xl border border-hairline bg-white p-6">
         <Field id="contact-name" label="Your name" error={errors.name}>
-          <Input id="contact-name" autoComplete="name" required value={v.name} onChange={set("name")} aria-invalid={!!errors.name} aria-describedby={errors.name ? "contact-name-error" : undefined} className="h-10" />
+          <Input id="contact-name" autoComplete="name" required aria-invalid={!!errors.name} aria-describedby={errors.name ? "contact-name-error" : undefined} className="h-10" />
         </Field>
         <Field id="contact-email" label="Work email" error={errors.email}>
-          <Input id="contact-email" type="email" autoComplete="email" required value={v.email} onChange={set("email")} aria-invalid={!!errors.email} aria-describedby={errors.email ? "contact-email-error" : undefined} className="h-10" />
+          <Input id="contact-email" type="email" autoComplete="email" required aria-invalid={!!errors.email} aria-describedby={errors.email ? "contact-email-error" : undefined} className="h-10" />
         </Field>
         <Field id="contact-reason" label="Reason for getting in touch" error={errors.reason}>
-          <select id="contact-reason" required value={v.reason} onChange={set("reason")} aria-invalid={!!errors.reason} aria-describedby={errors.reason ? "contact-reason-error" : undefined}
+          <select id="contact-reason" required defaultValue="" aria-invalid={!!errors.reason} aria-describedby={errors.reason ? "contact-reason-error" : undefined}
             className="h-10 w-full rounded-md border border-input bg-transparent px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive md:text-sm">
             <option value="" disabled>Choose one</option>
             {CONTACT.reasons.map((r) => <option key={r} value={r}>{r}</option>)}
           </select>
         </Field>
         <Field id="contact-message" label="What would you like to build?" error={errors.message}>
-          <Textarea id="contact-message" name="text" rows={5} required value={v.message} onChange={set("message")} aria-invalid={!!errors.message} aria-describedby={errors.message ? "contact-message-error" : undefined} />
+          <Textarea id="contact-message" name="text" rows={5} required aria-invalid={!!errors.message} aria-describedby={errors.message ? "contact-message-error" : undefined} />
         </Field>
         <Button type="submit" size="lg" className="h-11 bg-gold text-charcoal hover:bg-gold/90"><MessageCircle /> Chat on WhatsApp</Button>
         <p className="text-sm text-slate">

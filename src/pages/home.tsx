@@ -16,7 +16,7 @@ const ease = [0.25, 0.1, 0.25, 1] as const
 
 function Hero() {
   const reduce = useReducedMotion()
-  const fade = (d: number) => ({ initial: { opacity: reduce ? 1 : 0, y: reduce ? 0 : 10 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.6, ease, delay: d } })
+  const fade = (d: number) => ({ initial: { y: reduce ? 0 : 10 }, animate: { y: 0 }, transition: { duration: 0.6, ease, delay: d } })
   return (
     <section id="top" aria-labelledby="hero-title" className="relative overflow-hidden border-b border-hairline">
       <div aria-hidden className="grid-guides fade-mask pointer-events-none absolute inset-0" />

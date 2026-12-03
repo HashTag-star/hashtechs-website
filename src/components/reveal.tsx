@@ -1,12 +1,13 @@
 import { motion, useReducedMotion } from "motion/react"
 import type { ReactNode } from "react"
 
-/** Restrained entrance: short fade and 12px rise, once. Nothing moves under reduced motion. */
+/** Restrained entrance: a 12px rise, once. No opacity in the start state, so the pre-rendered HTML is always visible
+ *  (even when the script is slow, blocked or fails). Nothing moves under reduced motion. */
 export function Reveal({ children, delay = 0, className }: { children: ReactNode; delay?: number; className?: string }) {
   const reduce = useReducedMotion()
   return (
     <motion.div className={className}
-      initial={{ opacity: reduce ? 1 : 0, y: reduce ? 0 : 12 }} whileInView={{ opacity: 1, y: 0 }}
+      initial={{ y: reduce ? 0 : 12 }} whileInView={{ y: 0 }}
       viewport={{ once: true, margin: "0px 0px -8% 0px" }}
       transition={{ duration: 0.5, ease: [0.25, 0.1, 0.25, 1], delay }}>
       {children}

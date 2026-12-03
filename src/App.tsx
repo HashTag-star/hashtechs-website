@@ -25,7 +25,7 @@ function SmoothScroll() {
   const reduce = useReducedMotion()
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
-  return mounted && !reduce ? <ReactLenis root options={{ lerp: 0.12, smoothWheel: true, anchors: { offset: -72 } }} /> : null
+  return mounted && !reduce ? <ReactLenis root options={{ lerp: 0.12, smoothWheel: true, anchors: true }} /> : null
 }
 
 export function App({ page }: { page: Page }) {

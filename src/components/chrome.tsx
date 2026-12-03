@@ -47,7 +47,7 @@ export function Header() {
       </div>
       <AnimatePresence>
         {open && (
-          <motion.nav id="mobile-nav" aria-label="Main" className="overflow-hidden border-t border-hairline bg-white md:hidden"
+          <motion.nav id="mobile-nav" aria-label="Main" className="absolute inset-x-0 top-full overflow-hidden border-y border-hairline bg-white shadow-lg md:hidden"
             initial={{ height: 0 }} animate={{ height: "auto" }} exit={{ height: 0 }} transition={{ duration: 0.25 }}>
             <ul className="mx-auto max-w-6xl px-5 py-3">
               {NAV.map((n) => (

@@ -33,11 +33,13 @@ const strings = collect(Object.fromEntries(Object.entries(mod).filter(([, v]) =>
 const liveLoose = liveText.replace(/\{" "\}/g, " ").replace(/\s+/g, " ")
 const missing = strings.filter((s) => !liveText.includes(s) && !liveLoose.includes(s))
 ok("copy: every text string matches the live source word for word", missing.length === 0, `${strings.length} strings checked${missing.length ? "; missing: " + missing.slice(0, 4).join(" | ") : ""}`)
-const legalSame = fs.readFileSync(path.join(root, "src/data/legal.ts"), "utf8") === fs.readFileSync(path.join(LIVE_SRC, "data/legal.ts"), "utf8")
+// Line endings are normalised: a Windows checkout can turn LF into CRLF without changing the text.
+const lf = (s) => s.replace(/\r\n/g, "\n")
+const legalSame = lf(fs.readFileSync(path.join(root, "src/data/legal.ts"), "utf8")) === lf(fs.readFileSync(path.join(LIVE_SRC, "data/legal.ts"), "utf8"))
 ok("copy: legal text identical to the live source (privacy, terms, cookies)", legalSame)
 
 // ---------- 2. logo file ----------
-ok("logo: file identical to the brand kit SVG", fs.readFileSync(path.join(root, "public/hashtechs-logo.svg")).equals(fs.readFileSync(BRAND_LOGO)))
+ok("logo: file identical to the brand kit SVG", lf(fs.readFileSync(path.join(root, "public/hashtechs-logo.svg"), "utf8")) === lf(fs.readFileSync(BRAND_LOGO, "utf8")))
 
 // ---------- 3. colours ----------
 const BRAND = ["#1a3a6b", "#d4a017", "#1a1a1a", "#5a6270", "#f2f4f7", "#ffffff", "#fff"]
@@ -64,6 +66,27 @@ async function open(vp, reduced = false) {
   page.on("console", (m) => { if (m.type() === "error") errors.push(m.text().slice(0, 160)) })
   page.on("pageerror", (e) => errors.push(String(e).slice(0, 160)))
   return page
+}
+// Characters of text in <main> whose element (with its parents) has opacity below 0.5.
+const textState = () => {
+  const main = document.querySelector("main")
+  let hidden = 0
+  for (const el of main?.querySelectorAll("*") ?? []) {
+    const own = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent.trim()).join("")
+    if (!own) continue
+    let e = el, op = 1
+    while (e && e !== document.body) { op *= Number(getComputedStyle(e).opacity); e = e.parentElement }
+    if (op < 0.5) hidden += own.length
+  }
+  const h1 = document.querySelector("h1")
+  const hr = h1?.getBoundingClientRect()
+  return { chars: (main?.innerText ?? "").replace(/\s+/g, " ").trim().length, hidden, h1: h1?.textContent ?? "", h1Visible: !!hr && hr.height > 0 && hr.top < innerHeight && Number(getComputedStyle(h1).opacity) > 0.5 }
+}
+// Waits until the window stops scrolling (smooth scroll finished).
+async function settle(page) {
+  let last = -1
+  for (let i = 0; i < 40; i++) { await sleep(150); const y = await page.evaluate(() => scrollY); if (y === last) return y; last = y }
+  return last
 }
 async function walkTo(page, y) {
   for (let s = 0; s <= y; s += 450) { await page.evaluate((v) => window.scrollTo(0, v), s); await sleep(50) }
@@ -96,19 +119,7 @@ ok("vercel.json: automatic Git deployments off for this branch", vercel.git?.dep
   const counts = {}
   for (const [p, h1] of ROUTES) {
     await nojs.goto(base + p, { waitUntil: "load", timeout: 60000 })
-    const r = await nojs.evaluate(() => {
-      const main = document.querySelector("main")
-      const text = (main?.innerText ?? "").replace(/\s+/g, " ").trim()
-      let hidden = 0
-      for (const el of main?.querySelectorAll("*") ?? []) {
-        const own = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent.trim()).join("")
-        if (!own) continue
-        let e = el, op = 1
-        while (e && e !== document.body) { op *= Number(getComputedStyle(e).opacity); e = e.parentElement }
-        if (op < 0.5) hidden += own.length
-      }
-      return { chars: text.length, hidden, h1: document.querySelector("h1")?.textContent ?? "" }
-    })
+    const r = await nojs.evaluate(textState)
     counts[p] = r.chars
     ok(`no JavaScript ${p}: text readable, none hidden`, r.h1 === h1 && r.chars > 400 && r.hidden === 0, `${r.chars} chars in main, ${r.hidden} hidden`)
     await nojs.screenshot({ path: path.join(shots, `nojs-phone-${p === "/" ? "home" : p.replaceAll("/", "")}.png`) })
@@ -160,6 +171,62 @@ for (const [mode, vp] of Object.entries(vps)) {
   const store = await page.evaluate(() => ({ cookies: document.cookie, local: localStorage.length, session: sessionStorage.length }))
   const cookies = await page.cookies()
   ok(`${mode}: no cookies, no local or session storage`, !store.cookies && store.local === 0 && store.session === 0 && cookies.length === 0, JSON.stringify(store))
+  await page.close()
+}
+
+// ---------- JavaScript on, but the script is blocked or fails (review finding 1) ----------
+for (const [mode, vp] of Object.entries(vps)) {
+  const page = await browser.newPage()
+  await page.setViewport(vp)
+  await page.setRequestInterception(true)
+  page.on("request", (r) => (r.resourceType() === "script" ? r.abort() : r.continue()))
+  await page.goto(base + "/", { waitUntil: "load", timeout: 60000 })
+  await sleep(800)
+  const r = await page.evaluate(textState)
+  ok(`script blocked, ${mode} home: hero and all text in main visible`, r.h1Visible && r.chars > 400 && r.hidden === 0, `${r.chars} chars, ${r.hidden} hidden, hero visible ${r.h1Visible}`)
+  await page.screenshot({ path: path.join(shots, `script-blocked-${mode}-home.png`) })
+  await page.close()
+}
+
+// ---------- menu links land under the header (review findings 2 and 4), motion allowed ----------
+const LANDING = [["/#services", "services"], ["/#approach", "approach"], ["/#about", "about"], ["/#work", "work"]]
+for (const mode of ["phone", "desktop"]) {
+  const page = await open(vps[mode])
+  for (const [href, id] of LANDING) {
+    await page.goto(base + "/", { waitUntil: "networkidle0", timeout: 60000 }); await sleep(900)
+    if (mode === "phone") { await page.click('button[aria-controls="mobile-nav"]'); await sleep(700); await page.click(`#mobile-nav a[href="${href}"]`) }
+    else await page.click(`header nav:not(#mobile-nav) a[href="${href}"]`)
+    await sleep(400); await settle(page); await sleep(300)
+    const top = await page.evaluate((i) => Math.round(document.getElementById(i).getBoundingClientRect().top), id)
+    const menuOpen = await page.evaluate(() => !!document.getElementById("mobile-nav"))
+    ok(`${mode} menu "${href}": section top lands under the header (80 px)`, Math.abs(top - 80) <= 12 && !menuOpen, `top ${top}px${menuOpen ? ", menu still open" : ""}`)
+    if (id === "services") await page.screenshot({ path: path.join(shots, `${mode}-menu-landing-services.png`) })
+  }
+  await page.close()
+}
+
+// ---------- text typed before the script loads is kept (review finding 1, contact form) ----------
+{
+  const page = await open(vps.phone)
+  await page.setRequestInterception(true)
+  page.on("request", (r) => (r.resourceType() === "script" ? setTimeout(() => r.continue(), 5000) : r.continue()))
+  const loading = page.goto(base + "/#contact", { waitUntil: "load", timeout: 60000 })
+  await page.waitForSelector("#contact-name", { timeout: 30000 })
+  const hydrated = () => page.evaluate(() => Object.keys(document.getElementById("contact-name")).some((k) => k.startsWith("__react")))
+  const before = await hydrated()
+  await page.type("#contact-name", "Early Visitor"); await page.type("#contact-email", "early@example.com")
+  await page.select("#contact-reason", "A partnership"); await page.type("#contact-message", "Typed before the script finished loading.")
+  await loading
+  for (let i = 0; i < 40 && !(await hydrated()); i++) await sleep(250)
+  await sleep(800)
+  const s = await page.evaluate(() => ({ name: document.getElementById("contact-name").value, email: document.getElementById("contact-email").value, reason: document.getElementById("contact-reason").value, message: document.getElementById("contact-message").value, preview: document.querySelector("#contact pre")?.innerText ?? "" }))
+  const kept = s.name === "Early Visitor" && s.email === "early@example.com" && s.reason === "A partnership" && s.message === "Typed before the script finished loading."
+  ok("contact: text typed before the script loads is kept after it loads", !before && (await hydrated()) && kept && s.preview.includes("Name: Early Visitor"), JSON.stringify({ typedBeforeScript: !before, ...s, preview: undefined }))
+  await page.evaluate(() => { window.__opened = []; window.open = (u) => { window.__opened.push(u); return null } })
+  await page.evaluate(() => document.querySelector('#contact form button[type="submit"]').click()); await sleep(600)
+  const done = await page.evaluate(() => ({ opened: window.__opened, errs: document.querySelectorAll('#contact [id$="-error"]').length }))
+  const expected = "https://wa.me/233509642787?text=" + encodeURIComponent("Hello Hashtechs,\n\nName: Early Visitor\nEmail: early@example.com\nReason: A partnership\n\nTyped before the script finished loading.")
+  ok("contact: submitting that early text opens the right wa.me link, no errors (stubbed)", done.errs === 0 && done.opened.length === 1 && done.opened[0] === expected, JSON.stringify({ errs: done.errs, opened: done.opened.length }))
   await page.close()
 }
 

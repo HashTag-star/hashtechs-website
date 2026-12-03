@@ -17,7 +17,7 @@ node scripts/check.mjs         # with serve-local running; writes screenshots/ a
 
 ## Pre-rendering and old links
 - The build renders each page with React on the server (`src/entry-server.tsx`). `scripts/prerender.mjs` then writes `dist/index.html`, `dist/privacy/index.html`, `dist/terms/index.html` and `dist/cookies/index.html`, each with its own title and description from the live site. The browser hydrates that HTML. This is the same method the live site uses.
-- **No JavaScript:** all text is in the HTML. Entrance animations start hidden, so a `<noscript>` style shows those elements in their final state. No copy was changed for this.
+- **No JavaScript, or a slow or failed script:** all text is in the HTML and visible. Entrance animations only slide (no fade from invisible), so nothing waits for the script to appear. The `<noscript>` style is kept for the line drawing in the system diagram. No copy was changed for this.
 - **Old links:** `vercel.json` keeps the live site's five redirects: `/work.html` → `/#services`, `/approach.html` → `/#approach`, `/privacy.html` → `/privacy/`, `/terms.html` → `/terms/`, `/cookies.html` → `/cookies/`. `/index.html` is served directly.
 - The preview banner, the "needs JavaScript" note and `noindex` are unchanged, as asked; the owner has not decided on indexing.
 
@@ -47,14 +47,21 @@ Screenshots of both references, captured 3 Dec 2026, are in `Shared/demos/refere
 | Tight headings (−0.035 to −0.045 em), centred hero with one primary and one secondary button | Vercel | Hero, section titles |
 | Frosted sticky header with a hairline that appears on scroll | Vercel | Header |
 | Alternating dark and light sections | Vercel | Hero light, system map dark, values dark, footer dark |
-| Restrained motion: short fade and 12 px rise, a hairline diagram that draws in, Lenis smooth scroll | Vercel | Whole site |
+| Restrained motion: short 10–12 px rise (text never starts invisible), a hairline diagram that draws in, Lenis smooth scroll | Vercel | Whole site |
 | Code windows with file tabs, line numbers and a copy button | Supabase | About section; contact message preview |
 | Icon-led feature grid (icon tile, mono kicker, title, text) | Supabase | "What we build" |
 | Product-UI sketches instead of photos | Supabase, Vercel | "Design for real conditions" |
 | Soft brand-colour glow behind the hero | Supabase (in brand blue, not green) | Hero |
 
+## Fixes after the change review of `1f6c259` (3 Dec 2026)
+- **Blank page when the script is slow, blocked or fails (High):** `home.tsx` and `reveal.tsx` no longer start elements at opacity 0; they keep only the short slide. The pre-rendered home page now has 0 elements at opacity 0 (it had 36).
+- **Typed contact text wiped when the script loads (High):** the contact fields are now uncontrolled, as on the live site, and read at submit. The message preview syncs from the fields once the script loads. Wording, errors and the wa.me link are unchanged.
+- **Phone menu links overshot by 121 px (High):** the open phone menu is now an overlay under the header (`absolute inset-x-0 top-full`), so closing it no longer moves the page while it scrolls.
+- **Desktop links landed at 152 px (Low):** Lenis now uses `anchors: true`, so the 80 px header offset from `scroll-padding-top` is applied once.
+- **Not changed, waiting for the owner:** the new interface wording listed in the review, the "needs JavaScript" note, the "Local preview" footer and home description, the banner on the legal pages, and the `git` block in `vercel.json`.
+
 ## Checks (`node scripts/check.mjs`, results in `screenshots/check-results.json`)
-55 of 55 pass:
+67 of 67 pass:
 - **Routes:** `/`, `/privacy/`, `/terms/`, `/cookies/` and `/index.html` return 200 with their heading in the served HTML.
 - **Redirects:** all five return 307 to the right target, and the target returns 200. An unknown path returns 404.
 - **No JavaScript:** every page shows its text with nothing hidden. Home has 4,925 characters in `main`; the live home had 4,519 in `main` in the same test.
@@ -62,6 +69,10 @@ Screenshots of both references, captured 3 Dec 2026, are in `Shared/demos/refere
 - **Every page at 390 and 1440 px:** no sideways scroll; banner, h1 and title present; logo not stretched; phone menu works.
 - No cookies or storage. Only GET requests, only to localhost and images.unsplash.com.
 - No console errors, which also means no hydration mismatches.
+- **Script blocked (JavaScript on):** at 390 and 1440 px the home hero and all 4,925 characters in `main` are visible, none hidden.
+- **Menu landing, motion on:** each of the four section links ("What we build", "How we work", "About", "Work") lands with the section top at 80 px, at 390 px (phone menu, which also closes) and at 1440 px.
+- **Early typing:** with the script held back 5 s, text typed into all four contact fields before it loads is still there afterwards, shows in the preview, and submits to the right wa.me link.
+- The legal text and logo comparisons ignore Windows line endings (CRLF), which made them fail on the reviewer's checkout.
 - The contact form validates and opens the same wa.me link as the live site (stubbed, nothing sent). Reduced motion is honoured.
 - The redirect and 404 results come from `scripts/serve-local.mjs`, a local stand-in that reads `vercel.json`. They were not tested on Vercel itself.
 
